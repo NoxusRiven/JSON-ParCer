@@ -119,11 +119,51 @@ void run_json_to_string()
     std::cout << "\nTO_STRING TESTS PASSED\n\n";
 }
 
+void run_json_parsing_escape_sequences()
+{
+    JsonValue json = parser.parse(R"({ "value":"\"quotes\"" })");
+
+    std::string quoutes = json["value"].get_as<std::string>();
+
+    assert(quoutes == "\"quotes\"");
+    std::cout << quoutes << "\n";
+
+
+    json = parser.parse(R"({ "value":"new\nline" })");
+
+    std::string new_line = json["value"].get_as<std::string>();
+
+    assert(new_line == "new\nline");
+    std::cout << new_line << "\n";
+
+
+    json = parser.parse(R"({ "value":"\rrbackspacee\b\ttab\fFFF" })");
+
+    std::string escapes = json["value"].get_as<std::string>();
+
+    assert(escapes == "\rrbackspacee\b\ttab\fFFF");
+    std::cout << escapes << "\n";
+    
+    std::cout << "\nESCAPE SEQUENCES TESTS PASSED\n\n";
+}
+
+//NOT HANDLED YET
+void run_json_unicode()
+{
+    JsonValue json = parser.parse(R"({ "value":"" })");
+
+    std::string quoutes = json["value"].get_as<std::string>();
+
+
+    std::cout << "\nUNICODE TESTS PASSED\n\n";
+}
+
 int main() 
 {
     run_json_different_parsing_types_test();
     run_json_conversion_test();
     run_json_to_string();
+    run_json_parsing_escape_sequences();
 
     std::cout << "\nALL TESTS PASSED\n";
 }

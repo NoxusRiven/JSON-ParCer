@@ -7,6 +7,12 @@
 #include <memory>
 #include <string_view>
 
+/*
+    TODO: 
+    - implement handling unicode characters
+    - implement handling exponent (positive and negative)
+*/
+
 namespace JSON
 {
     class JsonValue;
@@ -83,6 +89,8 @@ namespace JSON
         int _token_count = 0;
         JsonValue _root;
         Token next_token(std::istream &stream);
+        bool handle_escape_chars(char c, std::string &result);
+        void handle_unicode();
         JsonValue parse_object(std::istream &stream);
         JsonValue parse_array(std::istream &stream);
         JsonValue parse_value(Token t, std::istream &stream);

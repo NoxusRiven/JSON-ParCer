@@ -130,6 +130,47 @@ namespace JSON
         return _root;
     }
 
+    bool JSON_Parser::handle_escape_chars(char c, std::string &result)
+    {
+        
+        if(c == 'n')
+        {
+            result += "\n";
+        }
+        else if(c == 't')
+        {
+            result += "\t";
+        }
+        else if(c == 'r')
+        {
+            result += "\r";
+        }
+        else if(c == 'b')
+        {
+            result += "\b";
+        }
+        else if(c == 'f')
+        {
+            result += "\f";
+        }
+        else if(c == 'u')
+        {
+            handle_unicode();
+        }
+        else
+        {
+            //this is case for all chars that has to be appended after '\' 
+            return false;
+        }
+
+        return true;
+    }
+
+    void JSON_Parser::handle_unicode()
+    {
+
+    }
+
     Token JSON_Parser::next_token(std::istream &stream)
     {
         _token_count++;
@@ -151,8 +192,16 @@ namespace JSON
                 std::string result;
                 while (stream.get(c) && c != '"')
                 {
+                    if(c == '\\')
+                    {
+                        stream.get(c);
+                        bool continuee = handle_escape_chars(c, result);
+                        if(continuee)
+                            continue;
+                    }
                     result += c;
                 }
+
                 return {Token::String, result};
             }
 
